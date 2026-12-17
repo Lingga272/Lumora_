@@ -1,0 +1,26 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Block direct access to sensitive directories, files, archives, and system config
+    RewriteRule ^(backup_php_native|app|bootstrap|config|database|resources|routes|storage|tests|vendor)(\/|$) - [F,L]
+    RewriteRule (^|/)(\.git|\.env|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|Dockerfile|.*\.zip|.*\.sql) - [F,L]
+
+    # Serve static files from public/ directory if they exist there
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} !-f
+    RewriteCond %{DOCUMENT_ROOT}/LUMORA_Full_Web_App/public/$1 -f
+    RewriteRule ^(.*)$ public/$1 [L]
+
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteCond %{DOCUMENT_ROOT}/public/$1 -f
+    RewriteRule ^(.*)$ public/$1 [L]
+
+    # Route everything else through index.php
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
